@@ -2,7 +2,7 @@ import './styles/tokens.css';
 import './styles/studio.css';
 import { applyAllSafeDiagnosticFixes } from './core/diagnostics';
 import { applySettingsToDocument, loadSettings, subscribeSettings } from './core/settings';
-import { openFolderDesktop, saveFolderDesktop } from './core/io';
+import { detectEdition, openFolderDesktop, saveFolderDesktop } from './core/io';
 import { initStudioHistoryRouter } from './core/router';
 import { KaalonStore } from './core/state';
 import { BackgroundTaskRunner } from './core/taskRunner';
@@ -53,7 +53,9 @@ function mountStudio(): void {
   const store = new KaalonStore();
 
   const shell = document.createElement('div');
-  shell.className = 'kaalon-shell kaalon-unified-shell';
+  shell.className =
+    'kaalon-shell kaalon-unified-shell' +
+    (detectEdition() === 'desktop' ? ' is-desktop-edition' : '');
 
   const toast = document.createElement('div');
   toast.className = 'kaalon-toast';

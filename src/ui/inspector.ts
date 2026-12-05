@@ -450,6 +450,18 @@ export function createInspector(
       themeSec.appendChild(themeHead);
 
       themeSec.appendChild(
+        createField(
+          'Website Name',
+          st.project.manifest.name || '',
+          'Untitled Site',
+          (v) => {
+            store.setProjectName(v);
+            onNotify?.(`Website renamed to "${v.trim() || 'Untitled Site'}"`);
+          }
+        )
+      );
+
+      themeSec.appendChild(
         createSelectField(
           'Website Theme Mode',
           st.project.colorTheme?.defaultSiteTheme ?? 'dark',

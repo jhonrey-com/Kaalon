@@ -49,11 +49,14 @@ export interface TopbarCallbacks {
 export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HTMLElement {
   const edition = detectEdition();
   const isTauriRuntime = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
-  const bar = document.createElement('header');
-  bar.className = 'kaalon-topbar' + (edition === 'desktop' ? ' is-desktop-titlebar' : '');
-  if (edition === 'desktop') {
-    bar.setAttribute('data-tauri-drag-region', '');
-    bar.addEventListener('dblclick', async (e) => {
+  const bar = document.createElement(edition === 'desktop' ? 'div' : 'header');
+  bar.className =
+    edition === 'desktop' ? 'kaalon-desktop-header' : 'kaalon-topbar';
+
+  const attachDesktopDrag = (el: HTMLElement) => {
+    if (edition !== 'desktop') return;
+    el.setAttribute('data-tauri-drag-region', '');
+    el.addEventListener('dblclick', async (e) => {
       if (!isTauriRuntime) return;
       const target = e.target as HTMLElement | null;
       if (target && !target.closest('button, input, select, a, .dropdown-menu')) {
@@ -61,7 +64,7 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
         await getCurrentWindow().toggleMaximize();
       }
     });
-  }
+  };
 
   // Left group: Kaalon Logo + Figma/Wix-style Workspace Menu + Project Name
   const leftGroup = document.createElement('div');
@@ -192,10 +195,18 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
 
   const nameInput = document.createElement('input');
   nameInput.type = 'text';
-  nameInput.className = 'project-name-input';
-  nameInput.ariaLabel = 'Project name';
+  nameInput.className = 'project-name-input tb-site-name-input';
+  nameInput.ariaLabel = 'Website name';
+  nameInput.title = 'Click to rename website';
+  nameInput.placeholder = 'Untitled Site';
   nameInput.addEventListener('change', () => {
     store.setProjectName(nameInput.value);
+    callbacks.onNotify(`Website renamed to "${nameInput.value.trim() || 'Untitled Site'}"`);
+  });
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      nameInput.blur();
+    }
   });
 
   const viewButtons = new Map<StudioView, HTMLButtonElement>();
@@ -246,11 +257,13 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
   sitePillBtn.title = 'Back to Sites Dashboard';
   const sitePillText = document.createElement('span');
   sitePillText.className = 'tb-site-pill-label';
+  sitePillText.textContent = 'Sites';
   sitePillBtn.append(createIcon('globe', 13), sitePillText);
   sitePillBtn.addEventListener('click', () => store.setStudioView('dashboard'));
 
   editorToolsWrap.append(
     sitePillBtn,
+    nameInput,
     addDrawerBtn,
     layersDrawerBtn,
     pagesDrawerBtn,
@@ -258,7 +271,7 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     logicToolBtn
   );
 
-  leftGroup.append(brand, editorToolsWrap, wsMenuBtn, nameInput);
+  leftGroup.append(brand, editorToolsWrap, wsMenuBtn);
 
   if (edition === 'desktop') {
     const deskSeg = document.createElement('div');
@@ -1019,6 +1032,16 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     if (opening) positionMenu(moreMenu, moreBtn);
   });
 
+  const desktopFileMenu = document.createElement('div');
+  desktopFileMenu.className = 'dropdown-menu';
+  desktopFileMenu.hidden = true;
+  document.body.appendChild(desktopFileMenu);
+
+  const desktopHelpMenu = document.createElement('div');
+  desktopHelpMenu.className = 'dropdown-menu';
+  desktopHelpMenu.hidden = true;
+  document.body.appendChild(desktopHelpMenu);
+
   const closeMenus = () => {
     importMenu.hidden = true;
     exportMenu.hidden = true;
@@ -1027,6 +1050,8 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     workspaceMenu.hidden = true;
     pagePickerMenu.hidden = true;
     viewSimMenu.hidden = true;
+    desktopFileMenu.hidden = true;
+    desktopHelpMenu.hidden = true;
   };
 
   document.addEventListener('click', (e) => {
@@ -1039,7 +1064,9 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
         deviceOsMenu.contains(t) ||
         workspaceMenu.contains(t) ||
         pagePickerMenu.contains(t) ||
-        viewSimMenu.contains(t))
+        viewSimMenu.contains(t) ||
+        desktopFileMenu.contains(t) ||
+        desktopHelpMenu.contains(t))
     ) {
       return;
     }
@@ -1082,7 +1109,10 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     dirInput
   );
 
-  // Unified single-bar native Windows controls using OS Segoe Fluent / MDL2 glyphs
+  // Render either Native Desktop 2-row Header (OS Titlebar + Editor Command Bar) or Web Floating Topbar
+  let desktopTitleEl: HTMLSpanElement | null = null;
+  let desktopSubbarEl: HTMLDivElement | null = null;
+
   if (edition === 'desktop') {
     const winControls = document.createElement('div');
     winControls.className = 'native-win-controls';
@@ -1144,10 +1174,170 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     });
 
     winControls.append(minBtn, maxBtn, closeBtn);
-    rightGroup.appendChild(winControls);
-  }
 
-  bar.append(leftGroup, centerGroup, rightGroup);
+    // Build native File dropdown
+    const addDesktopFileItem = (label: string, onClick: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dropdown-item';
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        closeMenus();
+        onClick();
+      });
+      desktopFileMenu.appendChild(b);
+    };
+    const addDesktopFileSep = () => {
+      const s = document.createElement('div');
+      s.className = 'dropdown-sep';
+      desktopFileMenu.appendChild(s);
+    };
+    addDesktopFileItem('Open Local Folder...', async () => {
+      try {
+        const res = await openFolderDesktop();
+        if (res) {
+          store.loadProject(res.project, res.dirPath);
+          callbacks.onNotify(`Opened ${res.dirPath}`);
+        }
+      } catch (err) {
+        callbacks.onNotify(`Open failed: ${String(err)}`);
+      }
+    });
+    addDesktopFileItem('Save to Local Folder...', async () => {
+      try {
+        const st = store.getState();
+        const res = await saveFolderDesktop(st.project, st.currentDirPath);
+        if (res) {
+          store.setCurrentDirPath(res.dirPath);
+          callbacks.onNotify(`Saved ${res.writtenCount} files to ${res.dirPath}`);
+        }
+      } catch (err) {
+        callbacks.onNotify(`Save failed: ${String(err)}`);
+      }
+    });
+    addDesktopFileItem('Rename Website...', () => {
+      if (store.getState().studioView !== 'editor') store.setStudioView('editor');
+      requestAnimationFrame(() => {
+        nameInput.focus();
+        nameInput.select();
+      });
+    });
+    addDesktopFileSep();
+    addDesktopFileItem('Import .kaalon Key File...', () => kaalonKeyInput.click());
+    addDesktopFileItem('Import Folder...', () => dirInput.click());
+    addDesktopFileItem('Import .zip Archive...', () => zipInput.click());
+    addDesktopFileItem('Import .html File...', () => htmlInput.click());
+    addDesktopFileSep();
+    addDesktopFileItem('Export Encrypted .kaalon...', () => callbacks.onOpenExportKeyModal());
+    addDesktopFileItem('Export Project (.zip)', async () => {
+      await exportProjectZip(store.getState().project);
+      callbacks.onNotify('Exported project .zip');
+    });
+    addDesktopFileItem('Export Backend (PHP, Laravel, Ruby...)', () => callbacks.onOpenDepsModal?.('backend'));
+    addDesktopFileItem('Standalone Single .html', () => {
+      const st = store.getState();
+      exportSingleHtml(st.project, st.activePageId);
+      callbacks.onNotify('Exported standalone .html');
+    });
+
+    // Build native Help dropdown
+    const addDesktopHelpItem = (label: string, onClick: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dropdown-item';
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        closeMenus();
+        onClick();
+      });
+      desktopHelpMenu.appendChild(b);
+    };
+    addDesktopHelpItem('Kaalon Academy (Course)', () => callbacks.onOpenDocsModal('course'));
+    addDesktopHelpItem('Help Center & FAQ', () => callbacks.onOpenDocsModal('help'));
+    if (callbacks.onOpenSettings) {
+      const sep = document.createElement('div');
+      sep.className = 'dropdown-sep';
+      desktopHelpMenu.appendChild(sep);
+      addDesktopHelpItem('Settings & Custom Key... (Ctrl+,)', () => callbacks.onOpenSettings?.());
+    }
+
+    const titlebar = document.createElement('header');
+    titlebar.className = 'kaalon-desktop-titlebar';
+    attachDesktopDrag(titlebar);
+
+    const tbLeft = document.createElement('div');
+    tbLeft.className = 'topbar-group desktop-titlebar-left';
+    const desktopBrand = document.createElement('div');
+    desktopBrand.className = 'desktop-brand-mark';
+    desktopBrand.appendChild(createKaalonLogo(18));
+
+    const menubar = document.createElement('nav');
+    menubar.className = 'desktop-menubar';
+    menubar.ariaLabel = 'Application Menu';
+
+    const makeMenuBarItem = (label: string, menu: HTMLElement) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'desktop-menu-btn';
+      b.textContent = label;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = menu.hidden;
+        closeMenus();
+        if (opening) positionMenuLeft(menu, b);
+      });
+      return b;
+    };
+    menubar.append(
+      makeMenuBarItem('File', desktopFileMenu),
+      makeMenuBarItem('Workspace', workspaceMenu),
+      makeMenuBarItem('Tools', moreMenu),
+      makeMenuBarItem('Help', desktopHelpMenu)
+    );
+    tbLeft.append(desktopBrand, menubar);
+
+    const tbCenter = document.createElement('div');
+    tbCenter.className = 'desktop-titlebar-center';
+    attachDesktopDrag(tbCenter);
+    desktopTitleEl = document.createElement('span');
+    desktopTitleEl.className = 'desktop-window-title';
+    tbCenter.appendChild(desktopTitleEl);
+
+    const tbRight = document.createElement('div');
+    tbRight.className = 'topbar-group desktop-titlebar-right';
+    tbRight.append(backToEditorBtn, themeToggleBtn, winControls);
+
+    titlebar.append(tbLeft, tbCenter, tbRight);
+
+    // Row 2: Editor Command Bar (only visible inside Visual Page Editor)
+    desktopSubbarEl = document.createElement('div');
+    desktopSubbarEl.className = 'kaalon-desktop-subbar';
+
+    const subLeft = document.createElement('div');
+    subLeft.className = 'topbar-group topbar-left';
+    subLeft.append(editorToolsWrap);
+
+    const subRight = document.createElement('div');
+    subRight.className = 'topbar-group topbar-right';
+    subRight.append(
+      undoBtn,
+      redoBtn,
+      inspectorBtn,
+      utilDivider,
+      serverBtn,
+      publishVpsBtn,
+      exportWrap,
+      kaalonKeyInput,
+      htmlInput,
+      zipInput,
+      dirInput
+    );
+
+    desktopSubbarEl.append(subLeft, centerGroup, subRight);
+    bar.append(titlebar, desktopSubbarEl);
+  } else {
+    bar.append(leftGroup, centerGroup, rightGroup);
+  }
 
   const sync = () => {
     const st = store.getState();
@@ -1161,7 +1351,18 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
     centerGroup.hidden = !isEditorView;
     editorToolsWrap.hidden = !isEditorView;
     wsMenuBtn.hidden = isEditorView;
-    nameInput.hidden = true;
+    nameInput.hidden = !isEditorView;
+    if (desktopSubbarEl) {
+      desktopSubbarEl.hidden = !isEditorView;
+    }
+    if (desktopTitleEl) {
+      const brandLabel = loadSettings().studioBrandName || 'Kaalon';
+      const siteLabel = st.project.manifest.name || 'Untitled Site';
+      const viewTitle = viewLabels[st.studioView] || 'Studio';
+      desktopTitleEl.textContent = isEditorView
+        ? `${brandLabel} - ${siteLabel}`
+        : `${brandLabel} - ${viewTitle}`;
+    }
     undoBtn.hidden = !isEditorView;
     redoBtn.hidden = !isEditorView;
     backToEditorBtn.hidden = !isToolOrConfigView;
@@ -1192,7 +1393,7 @@ export function createTopbar(store: KaalonStore, callbacks: TopbarCallbacks): HT
       pageCrumb.hidden = true;
       pageCrumb.textContent = activePage ? `/${activePage.filename}` : '';
     }
-    sitePillText.textContent = st.project.manifest.name || 'Untitled Site';
+    sitePillText.textContent = 'Sites';
     const dim = resolvePresetDimensions(
       st.devicePreset,
       st.deviceOrientation,

@@ -10277,3 +10277,210 @@ body.kaalon-pointer-dragging * {
     transition: none;
   }
 }
+
+/* Inline Website Rename Field in Editor Bar */
+.tb-site-name-input {
+  height: 28px;
+  width: 108px;
+  min-width: 80px;
+  max-width: 148px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 140ms ease, background-color 140ms ease, width 160ms ease;
+}
+
+.tb-site-name-input:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tb-site-name-input:focus {
+  width: 148px;
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+@media (max-width: 1400px) {
+  .tb-site-pill .tb-site-pill-label {
+    display: none;
+  }
+  .tb-site-pill {
+    width: 28px;
+    padding: 0;
+  }
+  .tb-site-name-input {
+    width: 96px;
+  }
+  .kaalon-topbar .topbar-group,
+  .kaalon-desktop-subbar .topbar-group {
+    gap: 4px;
+  }
+  .kaalon-topbar .tb-btn:not(.tb-icon-btn):not(.tb-add-pill),
+  .kaalon-desktop-subbar .tb-btn:not(.tb-icon-btn):not(.tb-add-pill) {
+    padding: 0 8px;
+  }
+}
+
+:root[data-theme='light'] .tb-site-name-input {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.03);
+}
+
+:root[data-theme='light'] .tb-site-name-input:hover {
+  border-color: rgba(15, 23, 42, 0.26);
+}
+
+:root[data-theme='light'] .tb-site-name-input:focus {
+  border-color: var(--accent);
+  background: #ffffff;
+}
+
+/* Native Desktop Application Header (Tauri Executable Builds Only) */
+.kaalon-unified-shell.is-desktop-edition {
+  padding: 0;
+  gap: 0;
+}
+
+.kaalon-desktop-header {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.kaalon-desktop-titlebar {
+  height: 36px;
+  min-height: 36px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0 0 0 10px;
+  background: #07080b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+:root[data-theme='light'] .kaalon-desktop-titlebar {
+  background: #f8fafc;
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.desktop-titlebar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.desktop-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+.desktop-menubar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.desktop-menu-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.desktop-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+:root[data-theme='light'] .desktop-menu-btn:hover {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+.desktop-titlebar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+}
+
+.desktop-window-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desktop-titlebar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.kaalon-desktop-titlebar .native-win-controls {
+  height: 36px;
+  margin-left: 2px;
+}
+
+.kaalon-desktop-titlebar .native-win-btn {
+  height: 36px;
+  width: 46px;
+}
+
+.kaalon-desktop-subbar {
+  height: 42px;
+  min-height: 42px;
+  margin: 10px 12px 0;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #08090c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:root[data-theme='light'] .kaalon-desktop-subbar {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.kaalon-desktop-subbar[hidden] {
+  display: none !important;
+}
+
+.kaalon-unified-shell.is-desktop-edition > .kaalon-workspace,
+.kaalon-unified-shell.is-desktop-edition > .studio-section-view,
+.kaalon-unified-shell.is-desktop-edition > .dashboard-view,
+.kaalon-unified-shell.is-desktop-edition > .setup-view,
+.kaalon-unified-shell.is-desktop-edition > .logo-page-view,
+.kaalon-unified-shell.is-desktop-edition > .guide-page-view {
+  margin: 10px 12px 12px;
+}
