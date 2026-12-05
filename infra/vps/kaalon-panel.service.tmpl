@@ -1,0 +1,28 @@
+[Unit]
+Description=Kaalon Self-Hosted VPS Control Panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{SERVICE_USER}}
+Group={{SERVICE_USER}}
+WorkingDirectory={{INSTALL_DIR}}
+EnvironmentFile={{CONF_DIR}}/panel.env
+ExecStart={{NODE_BIN}} {{INSTALL_DIR}}/server/index.mjs
+Restart=on-failure
+RestartSec=3
+
+# Hardening controls
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{DATA_DIR}} {{CONF_DIR}}
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

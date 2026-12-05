@@ -1,0 +1,33 @@
+{
+  "name": "kaalon",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Open-source drag-and-drop website builder for desktop and web.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:web": "vite build",
+    "build:desktop": "vite build --config vite.desktop.config.ts",
+    "build:sdk": "tsc -p packages/kaalon-sdk/tsconfig.json",
+    "docs:sdk": "node scripts/generateSdkDocs.mjs",
+    "start:vps": "node server/index.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

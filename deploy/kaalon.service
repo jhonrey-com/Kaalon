@@ -1,0 +1,18 @@
+[Unit]
+Description=Kaalon Website Builder and Self-Hosted Site Server
+After=network.target
+
+[Service]
+Type=simple
+User=kaalon
+Group=kaalon
+WorkingDirectory=/opt/kaalon
+EnvironmentFile=/etc/kaalon/kaalon.env
+ExecStart=/usr/bin/node /opt/kaalon/server/index.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

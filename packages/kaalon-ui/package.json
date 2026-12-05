@@ -1,0 +1,15 @@
+{
+  "name": "@kaalon/ui",
+  "version": "0.8.0",
+  "license": "MIT",
+  "description": "Zero-dependency obsidian UI stylesheet and progressive runtime helpers for Kaalon websites.",
+  "main": "./kaalon-ui.js",
+  "style": "./kaalon-ui.css",
+  "exports": {
+    ".": {
+      "import": "./kaalon-ui.js",
+      "style": "./kaalon-ui.css"
+    },
+    "./css": "./kaalon-ui.css"
+  }
+}

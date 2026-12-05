@@ -1,0 +1,18 @@
+services:
+  kaalon:
+    build: .
+    container_name: kaalon
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      KAALON_DATA_DIR: "/data"
+      KAALON_ADMIN_PASSWORD: "${KAALON_ADMIN_PASSWORD:-change-this-password}"
+      KAALON_TRUST_PROXY: "${KAALON_TRUST_PROXY:-1}"
+    volumes:
+      - kaalon_data:/data
+
+volumes:
+  kaalon_data:

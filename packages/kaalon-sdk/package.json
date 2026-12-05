@@ -1,0 +1,56 @@
+{
+  "name": "kaalon-sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency UI primitives, DOM runtime, REST/SCIM client, AES-256-GCM archive crypto, CRM schema generators, and CLI from Kaalon.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "kaalon": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "import": "./dist/ui.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    },
+    "./crypto": {
+      "types": "./dist/crypto.d.ts",
+      "import": "./dist/crypto.js"
+    },
+    "./crm": {
+      "types": "./dist/crm.d.ts",
+      "import": "./dist/crm.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "keywords": [
+    "kaalon",
+    "ui",
+    "runtime",
+    "crm",
+    "rls",
+    "scim",
+    "saml",
+    "webcrypto"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
