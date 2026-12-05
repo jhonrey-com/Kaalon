@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "author": "jhonrey.com",
+  "homepage": "https://jhonrey.com",
   "description": "Open-source drag-and-drop website builder for desktop and web.",
   "scripts": {
     "dev": "vite",

@@ -2,7 +2,7 @@
 name = "kaalon"
 version = "3.0.0"
 description = "Open-source drag-and-drop website builder for desktop and web."
-authors = ["Kaalon Contributors"]
+authors = ["jhonrey.com"]
 license = "MIT"
 edition = "2021"
 

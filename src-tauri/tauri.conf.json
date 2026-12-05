@@ -35,6 +35,9 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "jhonrey.com",
+    "copyright": "Copyright (c) 2026 jhonrey.com",
+    "homepage": "https://jhonrey.com",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
