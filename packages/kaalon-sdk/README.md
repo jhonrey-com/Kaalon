@@ -1,16 +1,16 @@
-# kaalon-sdk
+# `kaalon-sdk`
 
-Client UI widgets, reactive state runtime, multi-tenant API client, AES-256-GCM `.kaalon` archive codecs, CRM SQL migration generators, and the `kaalon` CLI for applications exported from or connected to Kaalon Studio.
+Client UI primitives, reactive state persistence, multi-tenant API client, AES-256-GCM `.kaalon` archive codecs, CRM SQL migration generators, and the `kaalon` CLI for applications built with Kaalon Studio.
 
 ## Installation
 
-Install from npm or directly from GitHub:
+Install from npm or directly from the cloned workspace:
 
 ```bash
 npm install kaalon-sdk
 ```
 
-From a cloned Kaalon workspace:
+From the repository root:
 
 ```bash
 npm install ./packages/kaalon-sdk
@@ -18,24 +18,24 @@ npm install ./packages/kaalon-sdk
 
 ## Subpath Exports
 
-Import the full bundle or tree-shake by subsystem:
+| Import Path | Contents |
+| --- | --- |
+| `kaalon-sdk` | All public SDK modules re-exported |
+| `kaalon-sdk/ui` | Toasts, dialogs, drawers, tabs, accordions, custom `<select>` controls, palette tokens, and scroll progress bars |
+| `kaalon-sdk/runtime` | Persistent reactive state store, JSON endpoint binding, offline outbox queue, scoped context menus, and reveal observer |
+| `kaalon-sdk/api` | Multi-tenant fetch client (`X-Tenant-Id`), HMAC-SHA256 webhook signing/verification, and SCIM 2.0 user payload builder |
+| `kaalon-sdk/crypto` | WebCrypto SHA-256 hashing and `KAALON01` PBKDF2 + AES-256-GCM seal/open codecs |
+| `kaalon-sdk/crm` | PostgreSQL RLS and MySQL view SQL generators, identifier sanitizers, and SLA breach evaluator |
 
-- `kaalon-sdk` — all modules re-exported
-- `kaalon-sdk/ui` — toasts, dialogs, drawers, tabs, accordions, custom `<select>` controls, palette tokens, scroll progress bar
-- `kaalon-sdk/runtime` — persistent reactive state store, JSON endpoint binding, offline outbox queue, scoped context menus, reveal observer
-- `kaalon-sdk/api` — multi-tenant fetch client (`X-Tenant-Id`), HMAC-SHA256 webhook signing/verification, SCIM 2.0 user payload builder
-- `kaalon-sdk/crypto` — WebCrypto SHA-256 hashing and `KAALON01` PBKDF2 + AES-256-GCM seal/open codecs
-- `kaalon-sdk/crm` — PostgreSQL RLS and MySQL view SQL generators, identifier sanitizers, SLA breach evaluator
-
-## Quick Usage
+## Quick Example
 
 ```ts
 import {
   applyKaalonPalette,
   createKaalonApiClient,
   createToast,
-  KaalonStateStore,
   generateCustomObjectSql,
+  KaalonStateStore,
 } from 'kaalon-sdk';
 
 applyKaalonPalette(document.documentElement, {
@@ -71,19 +71,17 @@ createToast({ message: 'Loaded CRM client', variant: 'success' });
 
 ## CLI Commands
 
-After installing `kaalon-sdk`, the `kaalon` binary is available:
-
-```bash
-npx kaalon init ./my-crm
-npx kaalon crm:migrate ./kaalon.crm.schema.json --dialect postgresql --out ./db/migrations
-npx kaalon verify ./bundle.kaalon --passphrase "$KAALON_PASSPHRASE"
-npx kaalon --version
-```
+| Command | Action |
+| --- | --- |
+| `npx kaalon init ./my-crm` | Scaffold starter CRM schema files |
+| `npx kaalon crm:migrate ./kaalon.crm.schema.json --dialect postgresql --out ./db/migrations` | Generate SQL migration files for PostgreSQL or MySQL |
+| `npx kaalon verify ./bundle.kaalon --passphrase "$KAALON_PASSPHRASE"` | Verify integrity and decrypt a `.kaalon` archive |
+| `npx kaalon --version` | Print installed `kaalon-sdk` CLI version |
 
 ## Full Technical Reference
 
-See [docs/SDK_REFERENCE.md](./docs/SDK_REFERENCE.md) for full type definitions, UI widget contracts, PostgreSQL RLS and MySQL isolation schemas, SAML/SCIM identity routing, SLA escalation worker configuration, bulk transactional mail routing, CLI recipes, and complete Kaalon element, section, and logic block catalogs.
+See [docs/SDK_REFERENCE.md](docs/SDK_REFERENCE.md) for type definitions, UI widget contracts, PostgreSQL RLS and MySQL isolation schemas, SAML/SCIM identity routing, SLA escalation workers, transactional mail routing, CLI recipes, and complete Kaalon block catalogs.
 
 ## License
 
-MIT
+Released under the [MIT License](../../LICENSE).

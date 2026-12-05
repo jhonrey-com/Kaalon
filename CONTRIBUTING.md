@@ -1,32 +1,35 @@
 # Contributing to Kaalon
 
-Thanks for helping improve Kaalon.
+Contributions to Kaalon Studio, the Visual Logic compiler, `@kaalon/ui`, `kaalon-sdk`, and platform installers are welcome.
 
 ## Development Workflow
 
-1. Fork the repository and create a branch from `main`.
-2. Install dependencies with `npm install`.
-3. Run the development server with `npm run dev`.
-4. Keep changes focused, modular, and free of third-party tracking or proprietary brand references.
-5. Add or update unit tests in `tests/` when changing compiler, crypto, state, or server behavior.
+1. Fork [jhonrey-com/Kaalon](https://github.com/jhonrey-com/Kaalon) and branch off `main`.
+2. Install workspace dependencies with `npm install`.
+3. Launch the local Studio development server with `npm run dev` (`http://localhost:1421/`).
+4. Keep modules clean, typed, and free of third-party tracking scripts or proprietary brand references.
+5. Add or update Vitest coverage in `tests/` or `src/ui/__tests__/` whenever modifying compilers, diagnostics, state, crypto, UI mechanics, or server routes.
 
 ## Verification Checklist
 
-Run these checks before opening a pull request:
+Run the full check suite before opening a pull request:
 
 ```bash
+npm run build:sdk
 npm run typecheck
 npm run test
 npm run build:web
 npm run build:desktop
 ```
 
-If you modify Rust code in `src-tauri/`, also run:
+When modifying Rust code inside `src-tauri/`, also verify the desktop target:
 
 ```bash
 cd src-tauri && cargo check
 ```
 
-## Documentation Style
+## Documentation Standards
 
-Keep README files, UI copy, and code comments concise, direct, and factual. Describe what the code or feature actually does.
+- Write plain, direct descriptions explaining what each option, API, or command actually does.
+- Avoid filler marketing copy, decorative badges, and unverified numbers.
+- Keep `README.md`, `CHANGELOG.md`, and guides synchronized with `v*` version bumps.

@@ -1,13 +1,23 @@
 # Security Policy
 
+## Supported Versions
+
+| Version | Security Support |
+| --- | --- |
+| `3.x` | Supported (active fixes) |
+| `< 3.0.0` | Upgrade to latest `3.x` |
+
 ## Reporting a Vulnerability
 
-If you discover a security issue in Kaalon's `.kaalon` encryption, HTML sanitizer, Tauri filesystem handling, or VPS server (`server/index.mjs`), please avoid posting exploit details in public issues before a fix is available.
+If you discover a vulnerability in `.kaalon` cryptography, HTML sanitization, diagnostics remediation, Tauri filesystem permissions, or the self-hosted VPS server (`server/index.mjs`), please avoid disclosing exploit details publicly before a fix is released.
 
-Open a private security advisory on GitHub or contact the repository maintainer directly with reproduction steps and affected versions.
+Open a [Private Security Advisory](https://github.com/jhonrey-com/Kaalon/security/advisories/new) on GitHub with reproduction steps, affected version numbers, and minimal proof-of-concept details.
 
-## Security Design Notes
+## Security Architecture
 
-- **`.kaalon` Archives:** Encrypted client-side using PBKDF2-SHA256 (250,000 iterations) and AES-256-GCM authenticated encryption.
-- **VPS Authentication:** Passwords are compared via `scryptSync` + `timingSafeEqual`. Sessions use HMAC-SHA256 signed `HttpOnly; SameSite=Strict` cookies and login attempts are rate-limited per IP.
-- **Publish Path Safety:** All published paths are validated against directory traversal, leading slashes, Windows path separators, and dotfiles before writing to disk.
+| Subsystem | Protection Model |
+| --- | --- |
+| **`.kaalon` Archives** | Client-side encryption using PBKDF2-SHA256 (`150k` to `310k` iterations) and AES-256-GCM authenticated encryption |
+| **VPS Sessions & Auth** | Passwords verified with `scryptSync` + `timingSafeEqual`; signed HMAC-SHA256 `HttpOnly; SameSite=Strict` cookies; per-IP login rate limits |
+| **Publish Path Safety** | Strict path normalization blocking traversal (`..`), leading slashes, Windows separators, and hidden dotfiles |
+| **Visitor Security Policies** | Optional strict Content Security Policy export, `rel="noopener noreferrer"` auditing, HTTPS upgrade checks, and zero bundled telemetry |

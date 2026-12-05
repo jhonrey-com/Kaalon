@@ -1,61 +1,69 @@
 # Kaalon VPS Control Panel Installer (Panel-Only)
 
-Install Kaalon strictly as a standalone Control Panel + Studio on any Linux VPS or VPN server without altering existing web proxies, databases, WireGuard/OpenVPN interfaces, or firewall rules.
+Install Kaalon as a standalone control panel and studio on any Linux VPS or VPN host without touching existing proxies, databases, WireGuard/OpenVPN interfaces, or firewall rules.
 
-## Supported Linux Distributions & Init Systems
+## Supported Platforms
 
-- Ubuntu 22.04 / 24.04 LTS & Debian 12 (`apt-get`, `systemd`)
-- Rocky / Alma / Fedora / RHEL (`dnf` / `yum`, `systemd`)
-- Arch Linux (`pacman`, `systemd`)
-- Alpine Linux (`apk`, `OpenRC`)
-- Minimal Linux containers (`nohup` PID-file fallback)
+| Distribution | Package Manager | Init System |
+| --- | --- | --- |
+| Ubuntu 22.04 / 24.04 LTS & Debian 12 | `apt-get` | `systemd` |
+| Rocky / AlmaLinux / Fedora / RHEL | `dnf` / `yum` | `systemd` |
+| Arch Linux | `pacman` | `systemd` |
+| Alpine Linux | `apk` | `OpenRC` |
+| Minimal Containers | Auto-detected | `nohup` PID-file fallback |
 
-## Install Directly from GitHub
+## Quick Install
 
-Replace `<owner>/<repo>` with your GitHub repository path:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/infra/vps/kaalon-install.sh | \
-  sudo bash -s -- --repo https://github.com/<owner>/<repo>.git --bind 0.0.0.0 --port 8083 --hostname panel.example.com
-```
-
-Bind strictly to a private WireGuard or VPN IP (for example `10.8.0.1` or `100.64.0.5`) so the panel is reachable only inside your VPN tunnel:
+Install the control panel directly from `jhonrey-com/Kaalon`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/infra/vps/kaalon-install.sh | \
-  sudo bash -s -- --repo https://github.com/<owner>/<repo>.git --bind 10.8.0.1 --port 8083 --hostname vpn-panel.internal
+curl -fsSL https://raw.githubusercontent.com/jhonrey-com/Kaalon/main/infra/vps/kaalon-install.sh | \
+  sudo bash -s -- --repo https://github.com/jhonrey-com/Kaalon.git --bind 0.0.0.0 --port 8083 --hostname panel.example.com
 ```
 
-Run a dry-run preflight check from a local clone before modifying any files:
+### VPN-Only Interface Binding
+
+Restrict the panel strictly to a WireGuard or private mesh IP (such as `10.8.0.1` or `100.64.0.5`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jhonrey-com/Kaalon/main/infra/vps/kaalon-install.sh | \
+  sudo bash -s -- --repo https://github.com/jhonrey-com/Kaalon.git --bind 10.8.0.1 --port 8083 --hostname vpn-panel.internal
+```
+
+### Dry-Run Preflight Check
+
+Validate package detection, ports, and install paths before changing any files on disk:
 
 ```bash
 bash infra/vps/kaalon-install.sh --bind 0.0.0.0 --port 8083 --dry-run
 ```
 
-### Installer Flags
+## Installer Flags
 
-- `--repo <git-url>`: GitHub/Git repository URL cloned on clean installs (auto-detects local `origin` when run inside a repository).
-- `--branch <name>`: Branch or tag to install (default `main`).
-- `--bind <ip>`: Listen IP address (`0.0.0.0`, `127.0.0.1`, or VPN interface IP, default `0.0.0.0`).
-- `--port <port>`: HTTP port for `kaalon-panel` (default `8083`).
-- `--hostname <fqdn>`: Display hostname shown in panel output and telemetry.
-- `--dry-run`: Checks package manager, port availability, and flags without modifying files or services.
+| Flag | Default | Purpose |
+| --- | --- | --- |
+| `--repo <url>` | Local `origin` or `jhonrey-com/Kaalon` | Git repository cloned for clean server installs |
+| `--branch <name>` | `main` | Branch or release tag to deploy |
+| `--bind <ip>` | `0.0.0.0` | Interface IP to listen on (`0.0.0.0`, `127.0.0.1`, or VPN IP) |
+| `--port <port>` | `8083` | HTTP listening port for `kaalon-panel` |
+| `--hostname <fqdn>` | Hostname from server | Display hostname shown in panel status and startup logs |
+| `--dry-run` | Off | Check system readiness without modifying files or services |
 
 ## Upgrades & Removal
 
-Upgrade without overwriting `/etc/kaalon/panel.env` or `/var/lib/kaalon`:
+Upgrade the panel runtime without overwriting `/etc/kaalon/panel.env` or `/var/lib/kaalon`:
 
 ```bash
 sudo bash /opt/kaalon/infra/vps/kaalon-update.sh
 ```
 
-Remove binaries & service while keeping data/secrets:
+Remove binaries and service definitions while keeping data and secrets:
 
 ```bash
 sudo bash /opt/kaalon/infra/vps/kaalon-uninstall.sh
 ```
 
-Remove everything including data and `/etc/kaalon`:
+Remove the service along with all panel data and `/etc/kaalon`:
 
 ```bash
 sudo bash /opt/kaalon/infra/vps/kaalon-uninstall.sh --purge-data
